@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WWE Fight Night - The Time is Now</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+<style>
+    body {
+        margin:0;
+        background:#000 url("stage pic.png") no-repeat center center fixed;
+        background-size:cover;
+        font-family:'Orbitron',sans-serif;
+        color:white;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        overflow:hidden;
+        cursor:pointer;
+    }
+    body::before{
+        content:""; position:absolute; inset:0;
+        background:rgba(0,0,0,0.4); z-index: 0;
+    }
+
+    .battle-field{
+        display:flex; justify-content:space-between; align-items:center;
+        width:95%; max-width:1200px; position:relative; z-index:10;
+    }
+
+    .char-box{
+        display:flex; flex-direction:column; align-items:center;
+        opacity:0.6; transition:0.4s; filter:grayscale(50%) brightness(0.7);
+    }
+    .char-box.active{
+        opacity:1; filter:grayscale(0%) brightness(1.2); transform:scale(1.1);
+    }
+
+    .char-img{
+        width:280px; height:420px; object-fit:cover;
+        border:4px solid rgba(255,255,255,0.5);
+    }
+
+    .left.active .char-img{ border-color:#00e5ff; box-shadow:0 0 50px #00e5ff; }
+    .right.active .char-img{ border-color:red; box-shadow:0 0 50px red; }
+
+    .dialogue-wrapper{
+        position:fixed; bottom:40px; width:70%;
+        background:rgba(0,0,0,0.9); border:3px solid red;
+        padding:20px; text-align:center; z-index:100;
+    }
+
+    #video-container{
+        position:fixed; inset:0; background:rgba(0,0,0,0.9);
+        display:none; justify-content:center; align-items:center; z-index:500;
+    }
+    .video-screen-border {
+        border: 15px solid red;
+        box-shadow: 0 0 30px red;
+        background: #000;
+        padding: 5px;
+        max-width: 85%;
+        max-height: 80vh;
+        display: flex;
+    }
+    video{ width:100%; height:auto; }
+
+    #announcer-text{
+        position:fixed; top:50%; left:50%;
+        transform:translate(-50%,-50%) scale(0);
+        font-size:80px; color:red; z-index:600; transition:0.4s;
+    }
+
+    #popupImageContainer{
+        position:fixed; inset:0; background:rgba(0,0,0,0.95);
+        display:none; justify-content:center; align-items:center; z-index:700;
+    }
+    #popupImage{ max-width:90%; max-height:90vh; border:5px solid red; }
+
+    /* Page 4 Button Style */
+    #next-level-btn {
+        display: none;
+        position: fixed;
+        bottom: 150px;
+        z-index: 1000;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    #next-level-btn img {
+        width: 150px;
+        border-radius: 10px;
+        border: 3px solid yellow;
+    }
+    #next-level-btn:hover { transform: scale(1.1); }
+</style>
+</head>
+
+<body onclick="handleInteraction()">
+
+<audio id="themeMusic" src="john-cena-4th-theme-the-time-is-now.mp3" loop></audio>
+<audio id="bellSound" src="bell.mp3"></audio>
+
+<div id="popupImageContainer"><img id="popupImage"></div>
+<div id="announcer-text">ROUND 1</div>
+
+<div id="next-level-btn" onclick="goToPage4(event)">
+    <img src="button pic 2.png" alt="Next Level">
+    <div style="color:yellow; text-align:center; font-size:12px;">yen rizz ah pathu mayangi press panuga next pogalam</div>
+</div>
+
+<div id="video-container">
+    <div class="video-screen-border">
+        <video id="fightVideo">
+            <source id="videoSource" src="" type="video/mp4">
+        </video>
+    </div>
+</div>
+
+<div class="battle-field">
+    <div class="char-box left" id="box-n">
+        <img src="dialogue pic.jpeg" class="char-img" id="img-n">
+        <div style="margin-top:10px">NANDITHA</div>
+    </div>
+    <div class="char-box right" id="box-c">
+        <img src="dialogue pic 2.jpeg" class="char-img" id="img-c">
+        <div style="margin-top:10px">CHANDRU</div>
+    </div>
+    <div class="dialogue-wrapper">
+        <div id="speaker-title" style="color:yellow">summa oru match </div>
+        <div id="text-content">click panra</div>
+    </div>
+</div>
+
+<script>
+const introPhase = [
+    {name:"CHANDRU", text:"Last segment la unakaga dhan poo vangitu vanthan ", side:"right"},
+    {name:"CHANDRU", text:"Ippo neeeyu nanum  aadichikunu entertainment pana porom enna majava?", side:"right"}
+];
+
+const phase1 = [
+    {name:"CHANDRU", text:"enna bruh jolly ah iruka ", side:"right"},
+    {name:"NANDITHA", text:"yenaiya paatha jolly iruka mari theritha iru da un muukka odaikuran", side:"left"}
+];
+
+const phase2 = [
+    {name:"NANDITHA", text:"Enna man... aadivanguniya", side:"left"},
+    {name:"CHANDRU", text:"pathukuran da una", side: "right"}
+];
+
+const finalPhase = [
+    {name:"NANDITHA", text:"yenaiya pathu kaathuko chandru", side:"left"},
+    {name:"CHANDRU", text:"nega periya aal dhan madam kaththukuran", side:"right"}
+];
+
+let step=0;
+let mode="intro"; 
+let musicStarted = false;
+
+const titleEl=document.getElementById("speaker-title");
+const textEl=document.getElementById("text-content");
+const boxN=document.getElementById("box-n");
+const boxC=document.getElementById("box-c");
+const popup=document.getElementById("popupImageContainer");
+const popupImg=document.getElementById("popupImage");
+const bell=document.getElementById("bellSound");
+const themeMusic=document.getElementById("themeMusic");
+const nextBtn=document.getElementById("next-level-btn");
+
+function updateUI(data){
+    titleEl.innerHTML=data.name;
+    textEl.innerHTML=data.text;
+    boxN.classList.remove("active"); boxC.classList.remove("active");
+    if(data.side==="left") boxN.classList.add("active");
+    if(data.side==="right") boxC.classList.add("active");
+}
+
+function showPopup(src, callback){
+    popupImg.src=src;
+    popup.style.display="flex";
+    setTimeout(()=>{
+        popup.style.display="none";
+        if(callback) callback();
+    },2500);
+}
+
+function playRound(file, roundLabel){
+    themeMusic.pause(); // Stop theme music during video
+    bell.play(); 
+    const announcer=document.getElementById("announcer-text");
+    announcer.innerHTML = roundLabel;
+    announcer.style.transform="translate(-50%,-50%) scale(1.5)";
+    
+    setTimeout(()=>{
+        announcer.style.transform="translate(-50%,-50%) scale(0)";
+        document.getElementById("video-container").style.display="flex";
+        const vp=document.getElementById("fightVideo");
+        document.getElementById("videoSource").src=file;
+        vp.load(); vp.play();
+    },1500);
+}
+
+document.getElementById("fightVideo").onended=function(){
+    document.getElementById("video-container").style.display="none";
+    themeMusic.play(); // Resume theme music after video
+    
+    if(mode==="loading1"){
+        showPopup("2.png", () => {
+            mode="phase2"; step=0;
+            updateUI({name:"ANNOUNCER", text:"ROUND 1 OVER! (TAP TO CONTINUE)"});
+        });
+    } else if(mode==="loading2"){
+        showPopup("6.png", () => {
+            mode="final"; step=0;
+            updateUI({name:"ANNOUNCER", text:"K.O! CHAMPION REVEALED!"});
+            nextBtn.style.display = "block"; // Show button after Round 2
+        });
+    }
+};
+
+function goToPage4(event) {
+    event.stopPropagation(); // Prevents triggering handleInteraction
+    window.location.href = "page4.html";
+}
+
+function handleInteraction(){
+    if(!musicStarted) {
+        themeMusic.play();
+        musicStarted = true;
+    }
+
+    if(mode==="intro"){
+        if(step<introPhase.length){ updateUI(introPhase[step]); step++; }
+        else { mode="phase1"; step=0; handleInteraction(); }
+    }
+    else if(mode==="phase1"){
+        if(step<phase1.length){ updateUI(phase1[step]); step++; }
+        else {
+            mode="loading1";
+            showPopup("1.png", () => playRound("fight-1.mp4", "ROUND 1"));
+        }
+    }
+    else if(mode==="phase2"){
+        if(step<phase2.length){ updateUI(phase2[step]); step++; }
+        else {
+            mode="loading2";
+            showPopup("round2.png", () => playRound("fight-2.mp4", "ROUND 2"));
+        }
+    }
+    else if(mode==="final"){
+        if(step<finalPhase.length){ updateUI(finalPhase[step]); step++; }
+    }
+}
+</script>
+</body>
+</html>

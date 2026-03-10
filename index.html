@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Birthday | Nanditha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background: #000; font-family: 'Orbitron', sans-serif; overflow: hidden; color: white; height: 100vh; }
+        .countdown-container { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        #countdown-box { font-size: 100px; padding: 30px 80px; border: 6px solid #e10600; border-radius: 20px; box-shadow: 0 0 40px #e10600; }
+        #reveal { display: none; position: relative; width: 100vw; height: 100vh; }
+        .building-container { position: absolute; left: 0; top: 0; height: 100vh; width: 50%; overflow: hidden; }
+        .building-img { height: 100%; width: auto; object-fit: cover; opacity: 0.8; }
+        
+        /* Car speed updated: 0.8s to 2.5s for slow sliding */
+        .car { 
+            position: absolute; 
+            right: -600px; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            width: 450px; 
+            z-index: 10; 
+            transition: right 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+        
+        .car.animate { right: 35%; }
+        .boom-effect { position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; background: radial-gradient(circle, #fff, #ffcc00, #ff0000, transparent); border-radius: 50%; opacity: 0; z-index: 5; }
+        .boom-active { animation: boom-ani 0.7s ease-out forwards; }
+        @keyframes boom-ani { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(60); opacity: 0; } }
+        .birthday-text { position: absolute; right: 5%; top: 40%; text-align: right; font-size: 40px; opacity: 0; transition: 0.5s ease-out; z-index: 15; }
+        .birthday-text span { color: #e10600; font-size: 70px; text-shadow: 0 0 20px red; }
+        .text-show { opacity: 1; transform: translateX(-20px); }
+        .pop-up-container { position: fixed; right: 25px; top: 25px; display: flex; flex-direction: column; align-items: center; z-index: 100; cursor: pointer; transform: scale(0); transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .pop-up-container.show { transform: scale(1); }
+        .pop-up-img { width: 130px; height: 130px; object-fit: cover; border: 4px solid #e10600; border-radius: 50%; box-shadow: 0 0 20px rgba(225, 6, 0, 0.6); margin-bottom: 8px; }
+        .pop-up-container p { color: white; font-size: 10px; font-weight: 900; background: #e10600; padding: 3px 12px; border-radius: 50px; text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.5); white-space: nowrap; margin: 0; }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 100% { transform: translate(0, 0) rotate(0); } }
+    </style>
+</head>
+<body>
+
+    <audio id="countAudio" src="10-second-countdown.mp3"></audio>
+    <audio id="crashAudio" src="car-brake-and-crash.mp3"></audio>
+    <audio id="bdayAudio" src="birthday.mp3"></audio>
+
+    <div class="countdown-container" id="countdownContainer" onclick="startExperience()">
+        <div id="countdown-box">
+            <span id="seconds">10</span>
+        </div>
+        <p class="ready-text">ready for birthday surprise</p>
+    </div>
+
+    <div id="reveal">
+        <div class="building-container">
+            <img src="twin-towers.jpg" class="building-img" alt="Twin Towers">
+        </div>
+        <div class="boom-effect" id="boom"></div>
+        <img src="f1-car.png" class="car" id="carImage" alt="F1 Car">
+        <h2 class="birthday-text" id="bdayText">
+            HAPPY BIRTHDAY <br>
+            <span>NANDITHA</span>
+        </h2>
+    </div>
+
+    <div id="imagePopUp" class="pop-up-container" onclick="goNextPage()">
+        <img src="button pic 1.jpeg" class="pop-up-img">
+        <p>next polama</p>
+    </div>
+
+    <script>
+        let timeLeft = 10;
+        let experienceStarted = false;
+        const countAudio = document.getElementById("countAudio");
+        const crashAudio = document.getElementById("crashAudio");
+        const bdayAudio = document.getElementById("bdayAudio");
+
+        function startExperience() {
+            if (experienceStarted) return;
+            experienceStarted = true;
+            document.querySelector('.ready-text').innerText = "READY TO RACE...";
+            countAudio.play();
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft >= 0) document.getElementById("seconds").innerHTML = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    document.getElementById("countdownContainer").style.display = "none";
+                    document.getElementById("reveal").style.display = "block";
+
+                    // Start Car Animation & Crash Sound
+                    setTimeout(() => {
+                        document.getElementById("carImage").classList.add("animate");
+                        crashAudio.play();
+                    }, 200);
+
+                    // When Crash Sound Ends, Trigger Birthday Music & Boom
+                    crashAudio.onended = () => {
+                        document.getElementById("boom").classList.add("boom-active");
+                        document.getElementById("bdayText").classList.add("text-show");
+                        document.body.style.animation = "shake 0.5s";
+                        bdayAudio.play();
+
+                        setTimeout(() => {
+                            document.getElementById("imagePopUp").classList.add("show");
+                        }, 3000);
+                    };
+                }
+            }, 1000);
+        }
+
+        function goNextPage() {
+            window.location.href = "page2.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestie's Corner | Page 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
+            font-family: 'Poppins', sans-serif; overflow: hidden; color: #444;
+        }
+
+        .bg-elements { position: absolute; width: 100%; height: 100%; overflow: hidden; z-index: 0; }
+        .friend-icon { position: absolute; font-size: 25px; opacity: 0.6; animation: floatUp 8s infinite linear; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative; z-index: 10; width: 85%; max-width: 600px;
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 30px; border: 4px solid #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); text-align: center;
+        }
+
+        h1 { font-family: 'Fredoka+One', cursive; font-size: 2.2rem; color: #fbc02d; text-shadow: 2px 2px 0px #fff; }
+        #message-box { font-size: 1.1rem; line-height: 1.7; font-weight: 500; min-height: 180px; color: #555; }
+        #signature { margin-top: 30px; font-weight: 700; font-size: 1.3rem; opacity: 0; color: #f9a825; }
+
+        /* Moral of the Story Button */
+        #final-action-container {
+            position: fixed; bottom: 30px; right: 30px;
+            display: flex; flex-direction: column; align-items: center;
+            opacity: 0; transition: 1s; z-index: 20;
+        }
+
+        .moral-btn {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: url('eating.jpeg') no-repeat center center / cover;
+            border: 5px solid #fbc02d; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            cursor: pointer; transition: 0.3s;
+        }
+
+        .moral-btn:hover { transform: scale(1.1); }
+
+        .btn-label {
+            background: #fbc02d; color: white; padding: 5px 15px;
+            border-radius: 20px; font-weight: bold; margin-top: 10px;
+        }
+
+        /* Video Container */
+        #video-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.9); z-index: 1000;
+            justify-content: center; align-items: center;
+            flex-direction: column;
+        }
+
+        video {
+            width: 80%; max-width: 400px; border-radius: 20px;
+            border: 5px solid #fbc02d; box-shadow: 0 0 30px rgba(251, 192, 45, 0.5);
+        }
+
+        #hb-text {
+            display: none; color: #fff; font-size: 2.5rem;
+            font-weight: 900; margin-top: 20px; text-align: center;
+            font-family: 'Fredoka+One', cursive;
+        }
+
+        .cursor { font-weight: bold; color: #fbc02d; animation: blink 0.7s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-elements" id="icons-bg"></div>
+
+    <div class="container" id="main-content">
+        <h1>vanakam nanditha avargalae</h1>
+        <div id="message-box">
+            <span id="text"></span><span class="cursor">_</span>
+        </div>
+        <div id="signature">- epadiku, Chandru</div>
+    </div>
+
+    <div id="final-action-container">
+        <div class="moral-btn" onclick="playFinalSurprise()"></div>
+        <div class="btn-label">moral of the story</div>
+    </div>
+
+    <div id="video-overlay">
+        <video id="vattam-video">
+            <source src="vattam.mp4" type="video/mp4">
+        </video>
+        <h1 id="hb-text">HAPPY BIRTHDAY! 🎂🥳</h1>
+    </div>
+
+    <script>
+             const passage = "athavathu nanditha,wish you happy birthday! ne last ah partha elamae unakaga oru chinna effort maybe i dont know whether it is funny or not na enum vera ethana try panalam dhan iruthan but i messed up so konjam adjust panika,so jokes apart entha mari na epovathu dhan pesuvan so sirikkama keka try panu, na entha accenture varum bothu nenaichitu dhan vantha na yartiyum close aaga kudathu and i used my humor and sarcsam as a defense mechanism but after i make good bond with you i dont know why but i decide to show my another face which is not very common and I'm careful with choosing people,so with you i made a good decision,ne nalla ponnu nanditha epovum ne apidiyae iru and i show that side of me and you accepted it,i really appreciate that and i want to say thank you for being in my life and i thought somewhat i played a good role as a temporary person and i've tried to gave you some wonderful memories so abroad poga pora jolly ah iru fun pannu neriya friend ah pudi even though ur an idiot u can handle the situation by urself, wish you all the happiness and success in the world, may all your dreams come true and remember that I'm always here for you, no matter what. finally the moral of the story is press the button";
+        const textElement = document.getElementById('text');
+        const signature = document.getElementById('signature');
+        const actionBtn = document.getElementById('final-action-container');
+        let index = 0;
+
+        function typeWriter() {
+            if (index < passage.length) {
+                textElement.innerHTML += passage.charAt(index);
+                index++;
+                setTimeout(typeWriter, 30);
+            } else {
+                document.querySelector('.cursor').style.display = 'none';
+                signature.style.opacity = '1';
+                actionBtn.style.opacity = '1';
+            }
+        }
+
+        function playFinalSurprise() {
+            const overlay = document.getElementById('video-overlay');
+            const video = document.getElementById('vattam-video');
+            const hbText = document.getElementById('hb-text');
+
+            overlay.style.display = 'flex';
+            video.play();
+
+            video.onended = () => {
+                hbText.style.display = 'block';
+            };
+        }
+
+        function createIcons() {
+            const bg = document.getElementById('icons-bg');
+            const icons = ['✨', '⭐', '🤞', '🎈', '⚡'];
+            for (let i = 0; i < 20; i++) {
+                const icon = document.createElement('div');
+                icon.className = 'friend-icon';
+                icon.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                icon.style.left = Math.random() * 100 + 'vw';
+                icon.style.animationDelay = Math.random() * 8 + 's';
+                bg.appendChild(icon);
+            }
+        }
+
+        window.onload = () => {
+            createIcons();
+            setTimeout(typeWriter, 1000);
+        };
+    </script>
+</body>
+</html>
